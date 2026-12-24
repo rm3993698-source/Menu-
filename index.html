@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crust Corner Pizza Hub - Dhoria</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: #111; color: #fff; padding-bottom: 110px; }
+  header { background: linear-gradient(135deg, #d90429, #ef233c); padding: 20px 15px; text-align: center; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: 0.5px; }
+  header p { margin: 5px 0 0; font-size: 13px; opacity: 0.9; }
+  .tabs { display: flex; overflow-x: auto; gap: 8px; padding: 12px 15px; background: #1a1a1a; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #2a2a2a; }
+  .tab { background: #2b2b2b; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; white-space: nowrap; font-size: 13px; cursor: pointer; }
+  .tab.active { background: #ffb703; color: #000; font-weight: bold; }
+  .container { padding: 15px; max-width: 600px; margin: auto; }
+  .category-title { color: #ffb703; font-size: 18px; margin: 15px 0 10px; border-left: 4px solid #ef233c; padding-left: 10px; }
+  .card { background: #1e1e1e; border-radius: 12px; padding: 12px 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #2c2c2c; }
+  .info h3 { margin: 0 0 4px; font-size: 15px; }
+  .info p { margin: 0; font-size: 12px; color: #aaa; }
+  .price { color: #ffb703; font-weight: bold; font-size: 14px; margin-top: 4px; display: block; }
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .btn-qty { background: #333; color: #fff; border: none; width: 30px; height: 30px; border-radius: 8px; font-size: 18px; cursor: pointer; }
+  .btn-add { background: #ef233c; color: #fff; border: none; padding: 7px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; }
+  .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1c1c1c; border-top: 2px solid #ffb703; padding: 12px 15px; z-index: 20; box-shadow: 0 -4px 15px rgba(0,0,0,0.6); }
+  .cart-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 15px; font-weight: bold; }
+  .wa-buttons { display: flex; gap: 8px; }
+  .wa-btn { flex: 1; background: #25D366; color: #fff; border: none; padding: 10px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍕 Crust Corner Pizza Hub</h1>
+  <p>Dhoria | Daily: 10:00 AM - 2:00 AM</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div class="container" id="menu"></div>
+
+<div class="cart-bar">
+  <div class="cart-top">
+    <span id="cart-count">Items: 0</span>
+    <span style="color:#ffb703;">Total: Rs. <span id="cart-total">0</span></span>
+  </div>
+  <div class="wa-buttons">
+    <button class="wa-btn" onclick="orderWhatsApp('923474123852')">📲 Order: 0347-4123852</button>
+    <button class="wa-btn" onclick="orderWhatsApp('923369715123')">📲 Order: 0336-9715123</button>
+  </div>
+</div>
+
+<script>
+const menuData = [
+  { cat: "🍕 Pizza (Regular)", items: [
+    { name: "Hot & Spicy Pizza (Small)", desc: "Classic spicy chicken & cheese", price: 600 },
+    { name: "Chicken Tikka Pizza (Small)", desc: "Traditional tikka chunks", price: 600 },
+    { name: "Creamy Tikka Pizza (Small)", desc: "Rich creamy tikka flavour", price: 600 },
+    { name: "BBQ / Tandoori / Achari Pizza (Small)", desc: "Mention flavour in WhatsApp", price: 600 },
+    { name: "Cheese / Vegetable Pizza (Small)", desc: "Fresh veggies & mozzarella", price: 600 }
+  ]},
+  { cat: "🔥 Pizza (Special & Stuff)", items: [
+    { name: "Chicken Supreme / Bonfire (Small)", desc: "Loaded special toppings", price: 650 },
+    { name: "C.C Special / Malai Boti (Small)", desc: "House signature pizza", price: 650 },
+    { name: "Mughlai / Behari Kabab (Small)", desc: "Desi spicy fusion", price: 650 },
+    { name: "Crown Crust / Kabab Crust", desc: "Medium / Large / XL", price: 1450 },
+    { name: "Cheese / Kabab Stuffer", desc: "Stuffed crust special", price: 1450 }
+  ]},
+  { cat: "🍔 Burgers & Shawarma", items: [
+    { name: "Chicken Petty Burger", desc: "Crispy patty with sauce", price: 350 },
+    { name: "Mild Grill / Hybrid Grill Burger", desc: "Juicy grilled fillet", price: 600 },
+    { name: "Add Fries & Drink Combo", desc: "Burger add-on", price: 250 },
+    { name: "Chicken Shawarma", desc: "Classic garlic mayo shawarma", price: 280 },
+    { name: "Zinger Shawarma", desc: "Crispy zinger strips inside", price: 320 },
+    { name: "Crispy Paratha Roll", desc: "Flaky paratha with crispy chicken", price: 380 },
+    { name: "Kabab Paratha Roll", desc: "Seekh kabab roll", price: 400 },
+    { name: "Shawarma Platter", desc: "Open platter with fries & sauces", price: 600 }
+  ]},
+  { cat: "🌯 Wraps & Sandwiches", items: [
+    { name: "Tikka / Classic Crispy Wrap", desc: "Tortilla wrap with fries", price: 500 },
+    { name: "Kabab Wrap", desc: "Grilled kabab wrap", price: 550 },
+    { name: "Grill Wrap", desc: "Smoky grilled chicken wrap", price: 599 },
+    { name: "Crispy Sandwich", desc: "Toasted club style", price: 500 },
+    { name: "Kabab Sandwich", desc: "Stuffed kabab sandwich", price: 550 },
+    { name: "Grill Cheezy Sandwich", desc: "Extra melted cheese", price: 600 }
+  ]},
+  { cat: "🍗 Wings & Fries", items: [
+    { name: "Crispy Wings (6 Pcs)", desc: "Golden fried wings", price: 330 },
+    { name: "Oven Baked Wings (6 Pcs)", desc: "Healthy & flavorful", price: 350 },
+    { name: "Honey Chilli Wings (6 Pcs)", desc: "Sweet & spicy glaze", price: 380 },
+    { name: "Nuggets / Crispy Strips (2 Pcs)", desc: "Kids & snack favorite", price: 300 },
+    { name: "Masala Fries / Large Fries", desc: "Crispy salted or masala", price: 400 },
+    { name: "Loaded Fries", desc: "Topped with chicken, cheese & sauces", price: 600 },
+    { name: "Calzone Chunks", desc: "Stuffed baked pizza pockets", price: 999 }
+  ]},
+  { cat: "🍝 Pasta & Chinese", items: [
+    { name: "Alfredo / Creamy Cheezy / Crunchy Pasta", desc: "Rich white sauce pasta", price: 450 },
+    { name: "Kabab Pasta", desc: "Pasta topped with seekh kabab", price: 500 },
+    { name: "Egg Fried Rice", desc: "Classic fried rice", price: 380 },
+    { name: "Chicken Fried Rice", desc: "With chicken chunks", price: 450 },
+    { name: "Special Fried Rice", desc: "Chef special loaded rice", price: 500 },
+    { name: "Chicken Chow Mein", desc: "Stir-fried noodles", price: 650 },
+    { name: "Chicken Corn Soup", desc: "Hot & comforting", price: 550 },
+    { name: "Hot & Sour / Special Soup", desc: "Spicy & tangy", price: 600 }
+  ]},
+  { cat: "🥩 Steaks & Platters", items: [
+    { name: "Black Pepper / Mushroom Steak", desc: "Served with veggies & fries", price: 1200 },
+    { name: "Chef Special Steak", desc: "Signature steak platter", price: 1350 },
+    { name: "Premium Arabic Mandi", desc: "With dry fruits (Full platter)", price: 3400 }
+  ]}
+];
+
+let cart = {};
+let activeCat = menuData[0].cat;
+
+function renderTabs() {
+  const tabsEl = document.getElementById('tabs');
+  tabsEl.innerHTML = menuData.map(c => 
+    `<button class="tab ${c.cat === activeCat ? 'active' : ''}" onclick="selectCat('${c.cat}')">${c.cat}</button>`
+  ).join('');
+}
+
+function selectCat(cat) {
+  activeCat = cat;
+  renderTabs();
+  renderMenu();
+}
+
+function renderMenu() {
+  const menuEl = document.getElementById('menu');
+  const group = menuData.find(c => c.cat === activeCat);
+  menuEl.innerHTML = `<div class="category-title">${group.cat}</div>` + group.items.map(item => {
+    const qty = cart[item.name]?.qty || 0;
+    return `
+      <div class="card">
+        <div class="info">
+          <h3>${item.name}</h3>
+          <p>${item.desc}</p>
+          <span class="price">Rs. ${item.price}</span>
+        </div>
+        <div class="controls">
+          ${qty === 0 
+            ? `<button class="btn-add" onclick="updateQty('${item.name}', ${item.price}, 1)">+ Add</button>`
+            : `<button class="btn-qty" onclick="updateQty('${item.name}', ${item.price}, -1)">-</button>
+               <span>${qty}</span>
+               <button class="btn-qty" onclick="updateQty('${item.name}', ${item.price}, 1)">+</button>`
+          }
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function updateQty(name, price, delta) {
+  if (!cart[name]) cart[name] = { price, qty: 0 };
+  cart[name].qty += delta;
+  if (cart[name].qty <= 0) delete cart[name];
+  updateCartBar();
+  renderMenu();
+}
+
+function updateCartBar() {
+  let count = 0, total = 0;
+  for (let k in cart) {
+    count += cart[k].qty;
+    total += cart[k].qty * cart[k].price;
+  }
+  document.getElementById('cart-count').innerText = `Items: ${count}`;
+  document.getElementById('cart-total').innerText = total;
+}
+
+function orderWhatsApp(phone) {
+  let lines = ["*New Order - Crust Corner Dhoria* 🍕\n"];
+  let total = 0;
+  for (let k in cart) {
+    let sub = cart[k].qty * cart[k].price;
+    total += sub;
+    lines.push(`• ${k} x${cart[k].qty} = Rs. ${sub}`);
+  }
+  if (total === 0) {
+    alert("Pehle menu se koi item select karein!");
+    return;
+  }
+  lines.push(`\n*Total Bill: Rs. ${total}*`);
+  lines.push("\nAddress / Table No: ");
+  const msg = encodeURIComponent(lines.join("\n"));
+  window.open(`https://wa.me{phone}?text=${msg}`, '_blank');
+}
+
+renderTabs();
+renderMenu();
+</script>
+</body>
+</html>
