@@ -183,6 +183,8 @@ function orderWhatsApp(phone) {
   lines.push("\nAddress / Table No: ");
   const msg = encodeURIComponent(lines.join("\n"));
   window.open("https://wa.me" + phone + "?text=" + msg, "_blank");
+  const slash = String.fromCharCode(47);
+  window.location.href = "https:" + slash + slash + "wa.me" + slash + phone + "?text=" + msg;
 
 }
 
